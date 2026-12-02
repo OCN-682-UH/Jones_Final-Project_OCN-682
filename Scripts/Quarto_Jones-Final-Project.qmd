@@ -1,0 +1,49 @@
+---
+title: "Jones_Final-Project_OCN-682"
+author: "Ellie S Jones"
+date: "December 1, 2026"
+
+execute:
+  cache: true
+
+format:
+    html:
+      code-fold: true
+      code-summary: "Display Code"
+      theme: solar
+      toc: true
+      toc-depth: 4
+      toc-location: right
+      toc-title: "Table of Contents"
+
+embed-resources: true
+code-overflow: scroll
+
+warning: false
+message: false
+---
+
+## Project Overview
+
+This project investigates potential coastal water quality data to use in my Masters research within the Sustainable Fisheries Graduate Program.  
+
+### Research Background
+
+Three years ago, I began working for the Division of Aquatic Resources (DAR) within the Department of Land and Natural Resources (DLNR) for the State of Hawaiʻi. The project began with a simple question: *How should DAR integrate water quality into our management of aquatic resources in kahawai, muliwai, and kai?* This question arose as a priority after communication from multiple community members and fishers who were interested in seeing DAR investigate water quality as a primary driver of aquatic habitat condition, and how it might impact aquatic resources such as fisheries. However, this question is based on the assumption that degraded water quality is bad for nearshore fisheries. 
+
+From 2024-2025, I developed He Wai e Ola, a water quality strategy for DAR that outlines how we will incorporate water quality information into our management as well as coordinate with other agencies that regulate water quality and quantity such as the Department of Health (DOH), the Commission on Water Resource Management (CWRM), the Division of Forestry and Wildlife (DOFAW), the Coastal Zone Management Program (CZM), and the Environmental Protection Agency (EPA). 
+
+![He Wai e Ola water quality strategy front page](../Images/He-Wai-e-Ola.png)
+### Research Question
+
+This water quality strategy identified key research needs, including research on the effects of water quality on culturally and commercially important reef fishes. Based on this, my research in graduate school is to *investigate existing data to determine any relationships or in/direct effects that can be drawn between nutrient concentrations and herbivorous reef fish assemblages*. 
+
+## Project Investigation
+
+### Identifying Existing Water Quality Data
+
+
+
+### Assessing Overlap with DAR Marine Monitoring Data
+
+## Project Summary
