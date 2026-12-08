@@ -3,9 +3,6 @@ title: "Nearshore Fishes and the Search for Coastal Nutrient Data"
 author: "Ellie S Jones"
 date: "December 1, 2026"
 
-execute:
-  cache: true
-
 format:
     html:
       code-fold: true
@@ -34,6 +31,7 @@ Three years ago, I began working for the Division of Aquatic Resources (DAR) wit
 From 2024-2025, I developed He Wai e Ola, a water quality strategy for DAR that outlines how we will incorporate water quality information into our management as well as coordinate with other agencies that regulate water quality and quantity such as the Department of Health (DOH), the Commission on Water Resource Management (CWRM), the Division of Forestry and Wildlife (DOFAW), the Coastal Zone Management Program (CZM), and the Environmental Protection Agency (EPA). 
 
 ![He Wai e Ola water quality strategy front page](../Images/He-Wai-e-Ola.png)
+
 ### Research Question
 
 This water quality strategy identified key research needs, including research on the effects of water quality on culturally and commercially important reef fishes. The primary water quality parameters of interest to DAR besides basic chemical and physical parameters are nutrients and sediment. Based on this, my (current predominate idea for) research in graduate school is to *investigate existing data to determine relationships or in/direct effects that can be drawn between nutrient concentrations and herbivorous reef fish assemblages*. I am early in the stages of developing this research question, but have recently been considering utilizing structural equation modeling to separate direct physiological or behavioral responses from indirect habitat-mediated pathways while controlling for underlying site characteristics. SEM would allow a mechanistic exploration of relationships and characterizing the nearshore system in response to degraded water quality. But, before getting into modeling, you need data......
@@ -117,13 +115,18 @@ oahu_bbox <- st_as_sfc(st_bbox(c(
 ```
 
 ```{r}
-## Download the tiles for your map
-tiles_satellite <- get_tiles(oahu_bbox,
-  provider = "Esri.WorldImagery",                                   # Define satellite provider
-  zoom = 12,                                                        # Set detail level
-  crop = TRUE,                                                      # Crop to exact bounding box
-  cachedir = here("Data","Spatial","oahu_tiles_cache"))             # Save tiles to disk
-writeRaster(tiles_satellite, here("Data","Spatial","oahu_12.tif"))  # Save tiles as a raster to call
+## (Option 1) Load the cached raster for this map, OR...
+raster_path <- here("Data","Spatial","oahu_12.tif")
+
+## (Option 2) Download and save the tiles for the map if raster is missing or changed
+if (!file.exists(raster_path)) {
+  tiles_satellite <- get_tiles(oahu_bbox,
+  provider = "Esri.WorldImagery",                                    # Define satellite provider
+  zoom = 12,                                                         # Set detail level
+  crop = TRUE,                                                       # Crop to exact bounding box
+  cachedir = here("Data","Spatial","oahu_tiles_cache"))              # Save tiles to disk
+writeRaster(tiles_satellite, here("Data","Spatial","oahu_12.tif"))   # Save tiles as a raster to call
+} else {tiles_satellite <- rast(raster_path)}                        # If raster doesn't already exist
 ```
 
 Lastly, we'll plot the DOH sampling data points on the raster we created for the island of Oʻahu.

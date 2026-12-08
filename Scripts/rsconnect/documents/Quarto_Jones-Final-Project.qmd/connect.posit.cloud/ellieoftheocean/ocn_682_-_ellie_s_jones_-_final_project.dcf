@@ -1,0 +1,12 @@
+name: ocn_682_-_ellie_s_jones_-_final_project
+title: OCN 682 - Ellie S Jones - Final Project
+username: ellieoftheocean
+account: ellieoftheocean
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a25575-2ad8-f049-b4dc-c18a1ef146fb
+bundleId:
+url: https://connect.posit.cloud/ellieoftheocean/content/01a25575-2ad8-f049-b4dc-c18a1ef146fb
+version: 1
+asMultiple: FALSE
+asStatic: TRUE
