@@ -1,5 +1,5 @@
 ---
-title: "Jones_Final-Project_OCN-682"
+title: "Nearshore Fishes and the Search for Coastal Nutrient Data"
 author: "Ellie S Jones"
 date: "December 1, 2026"
 
@@ -25,7 +25,7 @@ message: false
 
 ## Project Overview
 
-This project investigates potential coastal water quality data to use in my Masters research within the Sustainable Fisheries Graduate Program.  
+This project details an investigative journey to identify potential coastal water quality data to utilize in my Masters research within the Sustainable Fisheries Graduate Program.  
 
 ### Research Background
 
@@ -36,14 +36,293 @@ From 2024-2025, I developed He Wai e Ola, a water quality strategy for DAR that 
 ![He Wai e Ola water quality strategy front page](../Images/He-Wai-e-Ola.png)
 ### Research Question
 
-This water quality strategy identified key research needs, including research on the effects of water quality on culturally and commercially important reef fishes. Based on this, my research in graduate school is to *investigate existing data to determine any relationships or in/direct effects that can be drawn between nutrient concentrations and herbivorous reef fish assemblages*. 
+This water quality strategy identified key research needs, including research on the effects of water quality on culturally and commercially important reef fishes. The primary water quality parameters of interest to DAR besides basic chemical and physical parameters are nutrients and sediment. Based on this, my (current predominate idea for) research in graduate school is to *investigate existing data to determine relationships or in/direct effects that can be drawn between nutrient concentrations and herbivorous reef fish assemblages*. I am early in the stages of developing this research question, but have recently been considering utilizing structural equation modeling to separate direct physiological or behavioral responses from indirect habitat-mediated pathways while controlling for underlying site characteristics. SEM would allow a mechanistic exploration of relationships and characterizing the nearshore system in response to degraded water quality. But, before getting into modeling, you need data......
 
 ## Project Investigation
 
+### Identifying Existing Marine Monitoring Data
+
+In 2020-2024, the DAR Oʻahu marine monitoring team conducted a series of timed snorkel surveys around the entire coastline of Oʻahu called the Habitat and Fish Assemblage (HAFA) surveys. HAFA surveys were conducted within 3 ft of water within a 5 m diameter at set GPS location sites. The surveys recorded species, size, and count of fish species and benthic data (including % of sand, coral, CCA, macroalgae, and turf algae). I would be interested in relating these data to nearshore coastal water quality data to better understand links between degraded water quality and nearshore fish assemblages.
+
+So, what nutrient data do we have around Oʻahu?
+
 ### Identifying Existing Water Quality Data
 
+I utilized the [Environmental Protection Agency Water Quality Portal](https://waterqualitydata.us/) (EPA WQP) to request water samples with nutrient data for the island of Oʻahu.
+```{r}
+## Load libraries
+library(tidyverse)
+library(here)
+library(janitor)
+library(sf)
+library(maptiles)
+library(tidyterra)
+library(terra)
+library(ggspatial)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(lubridate)
+library(ggpattern)
+library(praise)
+library(fishualize)
+```
 
+#### WQ Dataset 1
 
-### Assessing Overlap with DAR Marine Monitoring Data
+Initially, the data I requested from the EPA WQP came back from the United States Geological Survey (USGS). I read in the data to examine it and see if this was a viable dataset to use. 
+```{r}
+#| results: false
+
+## Read in data
+USGSdata <- read_csv(here("Data","Raw","raw-data_USGS-WQP.csv"))
+glimpse(USGSdata)
+head(USGSdata)
+```
+The first thing I noticed was the dataset had a LOT of columns filled with mostly NA values (51 of 81 columns). This is likely because the WQP is a data repository for multiple datasets and needed a standardized submission form. 
+
+The second thing I noticed was the location identifier column, which contained a bunch of site codes. The latitude and longitude columns (which I am primarily interested in to see if they would align with the available marine monitoring data) were empty. I did a quick search engine inquiry to identify where those USGS location identifier codes matched to, and... they're all in streams. Bummer. 
+
+#### WQ Dataset 2
+
+Back to the drawing board! I used the same EPA WQP to request water samples from coastal locations from the Department of Health (DOH) specifically with nutrient data collected in Honolulu County, since I know their Clean Water Branch (CWB) includes some nutrient testing. 
+```{r}
+#| results: false
+
+## Read in (another set of) data
+DOHdata <- read_csv(here("Data","Raw","raw-data_DOH-WQP.csv"))
+glimpse(DOHdata)
+head(DOHdata)
+```
+
+This dataset also had a lot of columns filled with mostly NA values (61 of 98 columns), likely due to the same reason of the WQP being a large database. 
+
+The project name for all samples is "Near Shore Coastal Chemistry Monitoring" for the 2022 Integrated Report cycle, which is exactly what I was looking for. However, this dataset only has 24 rows of data that were all collected on January 22, 2021. Not a very robust sample size since I was hoping to gather data for the entire period of 2020-2024. Regardless, let's at least see where they were. First, we'll clean the dataframe.
+```{r}
+## Clean the dataset
+DOHclean <- DOHdata |>
+  remove_empty("cols") |>               # Remove empty columns with NA values
+  select(cols="Location_Name","Location_Latitude","Location_Longitude","Result_Characteristic","Result_MethodSpeciation","Result_SampleFraction","Result_Measure","Result_MeasureUnit")       # Select only columns relevant to the research question
+view(DOHclean)
+```
+
+Then, we'll define and plot map tiles for Oʻahu. 
+```{r}
+## Define bounding box for the spatial data
+oahu_bbox <- st_as_sfc(st_bbox(c(
+  xmin = -158.31, ymin = 21.23,       # Set xmin around Kaʻena point and ymin south of Lēʻahi
+  xmax = -157.62, ymax = 21.73),      # Set xmax around Makapuʻu and ymax north of Kahuku
+  crs = 4326))
+```
+
+```{r}
+## Download the tiles for your map
+tiles_satellite <- get_tiles(oahu_bbox,
+  provider = "Esri.WorldImagery",                                   # Define satellite provider
+  zoom = 12,                                                        # Set detail level
+  crop = TRUE,                                                      # Crop to exact bounding box
+  cachedir = here("Data","Spatial","oahu_tiles_cache"))             # Save tiles to disk
+writeRaster(tiles_satellite, here("Data","Spatial","oahu_12.tif"))  # Save tiles as a raster to call
+```
+
+Lastly, we'll plot the DOH sampling data points on the raster we created for the island of Oʻahu.
+```{r}
+## Plot the tiles and sampling points
+ggplot() +
+  geom_spatraster_rgb(data = tiles_satellite) +               # Plot tiles
+  geom_point(data = DOHclean,                                 # Plot DOHclean data
+             aes(x=Location_Longitude,y=Location_Latitude,    # Set lat and long 
+                 color = "hotpink"),                          # Set color of data points
+             size = 2) +
+  annotation_north_arrow(location="tr") +                     # Add an arrow to depict North on the map
+  coord_sf(crs = 4326) +                                      # Treat axes as geographic coordinates
+  labs(title = "DOH CWB Water Quality Nutrient Data (2021)",
+       caption = "Nutrient data (TP, TN, NO3, NO2, NH4) sampling locations. Basemap: Esri World Imagery.",
+       x = "Longitude", y = "Latitude") +
+  theme_minimal()+
+  theme(legend.position = "none")
+```
+Alas, another dead end. This data was only collected on one day between Mokuleia and Waialua, so that won't help us in our quest to find shoreline water quality data along the coastline of Oʻahu.
+
+#### WQ Dataset 3
+After a couple of days of initial searching and data sleuthing, it was time to call in the reinforcements (aka Tova, a wonderful coworker and mentor at DAR who works closely with DOH and is a wealth of water quality knowledge.) Tova emailed me her master list of data from DOH, along with reassuring frustrations that DOH data is fairly sparse when it comes to nutrient concentrations. 
+
+*_NOTE ON DATA AVAILABILITY: Full DOH datasets are available by request. In order to request data, complete a [record request form](https://eha-cloud.doh.hawaii.gov/epermit/Home/e6e98324-cb06-4f20-b484-5a09dbf5ae9e) and email it to cleanwaterbranch@doh.hawaii.gov_* 
+```{r}
+#| results: false
+
+## Read in (yet another set of) data
+DOHmaster <- read_csv(here("Data","Raw","raw-data_DOH-MASTER.csv"))
+glimpse(DOHmaster)
+head(DOHmaster)
+```
+This dataset has already been cleaned a little on the back end by Tova and Kim Falinski at TNC, another collaborator and mentor, for their use in analyzing coastal water quality data in Hawaiʻi, so it won't have as many steps to clean. However, I still need to extract the data that is relevant to this project. It has almost 75,000 rows of data, dwarfing the 8,000 measly rows in the original USGS stream dataset I pulled. Let's isolate the data for the island of Oʻahu between the years of 2020-2024.
+```{r}
+## Clean the data
+DOHmaster_clean <- DOHmaster |>
+  select("Date","Time","TotalN","TotalP","Phosphate","Silicate","NNN","NH4","Lat","Long","island") |>                          # Select relevant columns to this research question 
+  filter(island == "Oahu") |>                 # Filter for only results from Oʻahu
+  mutate(Date = mdy(Date),                    # Mutate to change MMDDYYYY format to correct YYYYMMDD format
+         Year = year(Date)) |>                # Mutate to add a column with only the years
+  filter(Year %in% 2020:2024) |>              # Filter for data collected between the years 2020-2024
+  filter(if_any(c(TotalN,TotalP,
+                  Phosphate,Silicate,
+                  NNN,NH4),~!is.na(.x))) |>   # Only keep rows if one of the parameters we care about returns with a value
+  remove_empty("cols")                        # Remove empty columns
+view(DOHmaster_clean)
+```
+
+Now we have a clean dataset to work with that contains a little over 1,000 entries with data for total nitrogen, total phosphorus, nitrite-nitrate nitrogen (the combined measure of dissolved nitrite and nitrate), and ammonium. Let's map it on the raster we created earlier to see where these data were collected.
+```{r}
+## Plot the tiles and sampling points
+ggplot() +
+  geom_spatraster_rgb(data = tiles_satellite) +         # Use the tiles we created earlier
+  geom_point(data = DOHmaster_clean,                    # Plot the cleaned master dataset from DOH
+             aes(x=Long,y=Lat,                          # Set lat and long
+                 color = factor(Year),                  
+             size = TotalN),                            # Set size of points as the total nitrogen column
+             alpha = 0.75) +                            # Make points slightly transparent so they don't cover each other
+  scale_color_manual(name = "Year",values = 
+                       c("2020" = "#c4ba22",
+                         "2021" = "#e4a312",
+                         "2022" = "#487441",
+                         "2023" = "#42c9c9",
+                         "2024" = "#b05164")) +         # Set colors of points to years in the dataset
+  scale_size_continuous(name = "Total Nitrogen (µg/L)",
+                        range = c(0.5,5)) +             # Set scale of point sizes
+  annotation_north_arrow(location="tr") + 
+  coord_sf(crs = 4326) +  
+  labs(title = "DOH CWB Water Quality Nutrient Data (2020-2024)",
+       caption = "Nutrient data (TP, TN, NNN, NH4) sampling locations. Only Total N is visualized.",
+       x = "Longitude", y = "Latitude") +
+  theme_minimal()
+
+## Save the map!
+ggsave(here("Outputs","Oahu_TotalN_map.pdf"),width = 8, height = 6)
+
+## Save the dataframe!
+write_csv(DOHmaster_clean,
+          file = here("Data","Processed","DOH-Oahu_nutrients_2020-2024.csv"))
+```
+
+Now that's more like it! It looks like the majority of the data were collected in 2021, but these data show a decent spatial coverage of the island of Oʻahu, especially on the northern and eastern coastlines. The south shore and west side of the island are noticeably absent. 
+
+Finally, I would like to look at how values for total nitrogen, total phosphorus, nitrite-nitrate nitrogen and ammonium changed from 2020-2024. First we'll need to pivot the dataframe from wide to long format.
+```{r}
+## Pivot the dataframe
+DOHmaster_plot <- DOHmaster_clean |>
+  pivot_longer(cols = c(TotalN, TotalP,  
+                        NNN,NH4), 
+               names_to = "Parameter",   # Set column for parameters
+               values_to = "Conc") |>    # Set value of parameters to a column for concentration
+  filter(!is.na(Conc))                   # Remove rows where concentration value is missing since earlier data cleaning kept a whole row if only one parameter had an NA value
+view(DOHmaster_plot)
+```
+
+Now, we can plot the pivoted dataframe. 
+```{r}
+## Set color scheme to use in plotting
+nutrient_colors <- c("TotalN" = "#c4ba22","TotalP" = "#487441","NNN"    = "#42c9c9","NH4"    = "#b05164")
+
+## Plot nutrient data over time from 2020-2024
+DOHmaster_plot |>
+  ggplot(aes(x = Date, y = Conc,
+             color = Parameter)) +
+  geom_area_pattern(
+    aes(pattern_fill2 = Parameter),
+    pattern = "gradient",
+    pattern_fill = "transparent",
+    pattern_orientation = "vertical",
+    alpha = 0.4,
+    position = "identity",
+    color = NA
+  ) +
+  geom_line(linewidth = 0.7) +
+  scale_x_date(date_breaks = "6 months",
+               date_labels = "%b `%y") +
+  scale_color_manual(name = "Parameter",values = nutrient_colors) +
+  scale_pattern_fill2_manual(name = "Parameter",values = nutrient_colors) +
+  labs(title = "Concentration of Nutrient Parameters from Oʻahu coastlines",
+       caption = "Data collected by DOH Clean Water Branch from 2020-2024",
+       x = "Date", y = "Concentration (µg/L)",
+       color = "Parameter") +
+  theme_minimal()
+
+## Save the plot
+ggsave(filename = here("Outputs", "nutrient_conc_line.png"),
+       width = 8, height = 5, units = "in",
+       dpi = 300, bg = "white")
+```
+
+It looks like there was a large gap in sample collection between early 2022 and late 2023. Let's see if any of the relationships become clearer if we only plot data from the years 2020 and 2021 and add a trendline.
+```{r}
+## Plot nutrient data over time from 2020-2021
+DOHmaster_plot |>
+  filter(Year %in% c(2020, 2021)) |>
+  ggplot(aes(x = Date, y = Conc,
+             color = Parameter)) +
+  geom_area_pattern(
+    aes(pattern_fill2 = Parameter),
+    pattern = "gradient",
+    pattern_fill = "transparent",
+    pattern_orientation = "vertical",
+    alpha = 0.4,
+    position = "identity",
+    color = NA
+  ) +
+  geom_line(linewidth = 0.6, alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1.0) +
+  scale_x_date(date_breaks = "3 months",
+               date_labels = "%b `%y") +
+  scale_color_manual(name = "Parameter",values = nutrient_colors) +
+  scale_pattern_fill2_manual(name = "Parameter",values = nutrient_colors) +
+  labs(title = "Concentration of Nutrient Parameters from Oʻahu coastlines",
+       caption = "Data collected by DOH Clean Water Branch from 2020-2024",
+       x = "Date", y = "Concentration (µg/L)",
+       color = "Parameter") +
+  theme_minimal()
+```
+That still isn't a really clear plot. I'm going to plot the annual mean concentration per parameter as a bar plot instead.  
+```{r}
+## Calculate annual mean concentration per parameter
+annual_data <- DOHmaster_plot |>
+  group_by(Year,Parameter) |>
+  summarise(Mean_Conc = mean(Conc, na.rm = TRUE),
+            .groups = "drop")
+```
+
+```{r}
+## Plot mean concentration of each parameter by year
+annual_data |>
+  mutate(Parameter = factor(Parameter, levels = c("TotalN", "NH4", "NNN", "TotalP"))) |>
+  ggplot(aes(x = factor(Year), y = Mean_Conc, fill = Parameter)) +
+  geom_col(position = position_dodge(width = 0.8),width = 0.7) +
+  scale_fill_manual(name = "Parameter",values = nutrient_colors) +
+  labs(title = "Annual Mean Concentration of Nutrient Parameters from Oʻahu Coastlines",
+       caption = "Data collected by DOH Clean Water Branch from 2020-2024",
+       x = "Year", y = "Concentration (µg/L)", fill = "Parameter") +
+  theme_minimal()
+
+## Save the plot
+ggsave(filename = here("Outputs", "nutrient_conc_bar.png"),
+       width = 8, height = 5, units = "in",
+       dpi = 300, bg = "white")
+```
+
+That paints a much clearer picture. Overall, it looks like nutrient concentrations stayed fairly stable with slight fluctuations throughout 2020-2024, but it's important to remember this data is highly skewed towards the year 2021 and cannot be directly compared between years. Concentrations for total nitrogen fall in the general range of typical nitrogen values for Hawaiʻi marine waters under HAR 11-54-6 (around 100-250 µg/L). 
+
+```{r}
+praise()
+```
 
 ## Project Summary
+Throughout this data investigation, I was able to rule out a couple of potential data sources as well as identify one that might be of use in my masters research. However, I think my biggest takeaway is how sparse continuous nutrient monitoring data is around Oʻahu. 
+
+During my work with DAR in 2024, I worked with PacIOOS to map locations of nearshore water quality monitoring sampling sites around Oʻahu. It is public and can be found at this link: [ArcGIS WQ Monitoring map](https://experience.arcgis.com/experience/93dc5b11365c4a6a982f9cf1379e1b57/page/Continuous-Sampling-Efforts). However, this map only shows locations of data that have been collected over the years, and doesn't visualize the actual data itself. 
+
+![PacIOOS Water Quality Monitoring for Nearshore Resources ArcGIS Experience](../Images/PacIOOS-WQ.png)
+
+This project showed me the importance of reading in and cleaning data in order to understand the values you are given in each dataset, where they were collected, and what they mean. Here's to hoping projects like Nyssa's What's in Your Water community-collected nearshore water quality data project earlier this year can inspire more nearshore water quality nutrient data collection around Hawaiʻi in the years to come. :)
+
+![Bottle sample for nutrient testing as part of the What's In Your Water coastal WQ testing in early 2026 following the Kona Low storms on Oʻahu](../Images/WQ-sample.jpg)
