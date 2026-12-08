@@ -1,7 +1,7 @@
 # Nearshore Fishes and the Search for Coastal Nutrient Data
-### Or, Ellie's Final Project for OCN 682
+## _Or, Ellie's Final Project for OCN 682_
 
-## Quarto Link to Posit Connect Cloud  
+### Quarto Link to Posit Connect Cloud  
 * [Final Project](https://01a25575-2ad8-f049-b4dc-c18a1ef146fb.share.connect.posit.cloud/)
 
 ### Project Abstract
@@ -15,18 +15,23 @@ So, in this final project I investigated datasets that could be of use for my Ma
 ### Project Layout
 
 In this repository, you will find the following folders:  
+
 **Data**  
-* Raw: Do not overwrite these! This folder contains raw data from the EPA Water Quality Portal and the DOH Clean Water Branch.  
-* Processed: This folder contains the processed and cleaned data created through this project's main Quarto file. This is the dataset that should be used to reproduce this work or for any further analysis.
-* Metadata: This folder contains the metadata and data dictionary for the processed dataset.
-* Spatial: This folder contains the spatial data necessary to create the maps in this Quarto. Code was written in such a way that rasters will be created and saved only once for faster processing.  
+* _Raw:_ Do not overwrite these! This folder contains raw data from the EPA Water Quality Portal and the DOH Clean Water Branch.  
+* _Processed:_ This folder contains the processed and cleaned data created through this project's main Quarto file. This is the dataset that should be used to reproduce this work or for any further analysis.
+* _Metadata:_ This folder contains the metadata and data dictionary for the processed dataset.
+* _Spatial:_ This folder contains the spatial data necessary to create the maps in this Quarto. Code was written in such a way that rasters will be created and saved only once for faster processing.  
+
 **Scripts**  
 * This folder contains the main Quarto file for this repository. The code is written with file paths connected to the repository for reproducibility.  
+
 **Outputs**  
 * This folder contains the three outputs created through running the Quarto file.  
+
 **Images**  
 * This folder contains the images utilized in the Quarto .html.
 
 ### Data Availability
 The raw data file _raw-data_DOH-MASTER.csv_ was formatted for use by Tova Callender and Kim Falinski and offered to me for use in this project. Out of respect for their time, this should not be copied outside of this project.  
+
 Requests for raw data can be made directly to DOH by completing a [record request form](https://eha-cloud.doh.hawaii.gov/epermit/Home/e6e98324-cb06-4f20-b484-5a09dbf5ae9e) and emailing it to *cleanwaterbranch@doh.hawaii.gov*
