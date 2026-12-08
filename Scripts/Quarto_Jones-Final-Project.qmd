@@ -231,8 +231,8 @@ nutrient_colors <- c("TotalN" = "#c4ba22","TotalP" = "#487441","NNN"    = "#42c9
 ## Plot nutrient data over time from 2020-2024
 DOHmaster_plot |>
   ggplot(aes(x = Date, y = Conc,
-             color = Parameter)) +
-  geom_area_pattern(
+             color = Parameter)) +                    # Set ggplot bounds and color
+  geom_area_pattern(                                  # Set area under lines on plot to fill with gradient colors
     aes(pattern_fill2 = Parameter),
     pattern = "gradient",
     pattern_fill = "transparent",
@@ -241,15 +241,15 @@ DOHmaster_plot |>
     position = "identity",
     color = NA
   ) +
-  geom_line(linewidth = 0.7) +
+  geom_line(linewidth = 0.7) +                        # Set line width 
   scale_x_date(date_breaks = "6 months",
-               date_labels = "%b `%y") +
-  scale_color_manual(name = "Parameter",values = nutrient_colors) +
-  scale_pattern_fill2_manual(name = "Parameter",values = nutrient_colors) +
+               date_labels = "%b `%y") +              # Set x axis scale to every 6 months in MM ʻYY format
+  scale_color_manual(name = "Parameter",values = nutrient_colors) +              # Fill color by parameter values using color palette defined above
+  scale_pattern_fill2_manual(name = "Parameter",values = nutrient_colors) +   
   labs(title = "Concentration of Nutrient Parameters from Oʻahu coastlines",
        caption = "Data collected by DOH Clean Water Branch from 2020-2024",
        x = "Date", y = "Concentration (µg/L)",
-       color = "Parameter") +
+       color = "Parameter") +                         # Set plot title, caption, and axes titles
   theme_minimal()
 
 ## Save the plot
@@ -262,9 +262,9 @@ It looks like there was a large gap in sample collection between early 2022 and 
 ```{r}
 ## Plot nutrient data over time from 2020-2021
 DOHmaster_plot |>
-  filter(Year %in% c(2020, 2021)) |>
+  filter(Year %in% c(2020, 2021)) |>             # Filter out to only plot data from 2020 and 2021
   ggplot(aes(x = Date, y = Conc,
-             color = Parameter)) +
+             color = Parameter)) +               
   geom_area_pattern(
     aes(pattern_fill2 = Parameter),
     pattern = "gradient",
@@ -276,7 +276,7 @@ DOHmaster_plot |>
   ) +
   geom_line(linewidth = 0.6, alpha = 0.5) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 1.0) +
-  scale_x_date(date_breaks = "3 months",
+  scale_x_date(date_breaks = "3 months",                       # Shift date breaks on x axis to 3 months to see data clearer
                date_labels = "%b `%y") +
   scale_color_manual(name = "Parameter",values = nutrient_colors) +
   scale_pattern_fill2_manual(name = "Parameter",values = nutrient_colors) +
@@ -298,13 +298,13 @@ annual_data <- DOHmaster_plot |>
 ```{r}
 ## Plot mean concentration of each parameter by year
 annual_data |>
-  mutate(Parameter = factor(Parameter, levels = c("TotalN", "NH4", "NNN", "TotalP"))) |>
-  ggplot(aes(x = factor(Year), y = Mean_Conc, fill = Parameter)) +
-  geom_col(position = position_dodge(width = 0.8),width = 0.7) +
-  scale_fill_manual(name = "Parameter",values = nutrient_colors) +
+  mutate(Parameter = factor(Parameter, levels = c("TotalN", "NH4", "NNN", "TotalP"))) |>     # Convert parameter column to a categorical variable to set a custom order for categories instead of default alphabetical 
+  ggplot(aes(x = factor(Year), y = Mean_Conc, fill = Parameter)) +                           # Plot year on x axis and mean concentration on y axis
+  geom_col(position = position_dodge(width = 0.8),width = 0.7) +                             # Create the bar plot
+  scale_fill_manual(name = "Parameter",values = nutrient_colors) +                           # Color bars by Parameter
   labs(title = "Annual Mean Concentration of Nutrient Parameters from Oʻahu Coastlines",
        caption = "Data collected by DOH Clean Water Branch from 2020-2024",
-       x = "Year", y = "Concentration (µg/L)", fill = "Parameter") +
+       x = "Year", y = "Concentration (µg/L)", fill = "Parameter") +                         # Add a title, caption, and axes titles
   theme_minimal()
 
 ## Save the plot
