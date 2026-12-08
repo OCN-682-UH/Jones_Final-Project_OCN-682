@@ -1,0 +1,11 @@
+Field,Description
+Title,Oahu Coastal & Surface Water Quality Nutrient Concentrations (2020-2024)
+Author / Contact,"[Ellie S Jones, UH Sustainable Fisheries Grad Program/Division of Aquatic Resources, ejones27@hawaii.edu]"
+Course / Project,OCN 682 Final Project - Nearshore Fishes and the Search for Coastal Nutrient Data
+Date Created,2026-12-08
+Data Source,Hawaiʻi State Department of Health (DOH) Clean Water Branch
+Spatial Coverage,"Island of Oʻahu, Hawaiʻi (bounding box: oahu_bbox)"
+Temporal Coverage,2020-01-01 to 2024-12-31
+Coordinate Reference System,WGS 84 (EPSG:4326) / Satellite tiles via Esri.WorldImagery (zoom 12)
+Parameters Included,"Total Nitrogen (TotalN), Ammonium (NH4), Nitrate + Nitrite (NNN), Total Phosphorus (TotalP)"
+Related Files,Data/Processed/DOH-Oahu_nutrients_2020-2024.csv; Outputs/Oahu_TotalN_map.pdf

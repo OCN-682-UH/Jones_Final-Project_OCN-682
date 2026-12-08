@@ -1,0 +1,11 @@
+Column_Name,Data_Type,Units,Valid_Values_or_Range,Description
+Date,Date (YYYY-MM-DD),Calendar date,2020-01-01 to 2024-12-31,Date water quality sample was collected.
+Year,Integer,Year,2020 to 2024,Calendar year extracted from sample collection Date.
+Lat,Numeric,Decimal degrees,21.25 to 21.72,Latitude of sampling station in WGS 84 (EPSG:4326).
+Long,Numeric,Decimal degrees,-158.30 to -157.64,Longitude of sampling station in WGS 84 (EPSG:4326).
+TotalN,Numeric,ug/L,1-600,Total nitrogen in sample measured in micrograms per liter.
+NNN,Numeric,ug/L,1-500,Nitrate-nitrite nitrogen in sample measured in micrograms per liter.
+TotalP,Numeric,ug/L,1-100,Total phosphorus in sample measured in micrograms per liter.
+NH4,Numeric,ug/L,1-100,Ammonium in sample measured in micrograms per liter.
+Island,Character,Island name,Oahu,Island sample was collected on.
+Time,Time HH:MM:SS,24-hour time in HST time zone,00:00:00 to 23:59:59,Time water quality sample was collected.
